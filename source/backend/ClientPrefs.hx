@@ -58,14 +58,14 @@ import states.InitState;
 	public var disableGC:Bool = false;
 
 	// Graphic Settings
-	public var lowQuality:Bool = false;
-	public var antialiasing:Bool = true;
-	public var shaders:Bool = true;
+	public var lowQuality:Bool = true;
+	public var antialiasing:Bool = false;
+	public var shaders:Bool = false;
 	public var swapGlitchWiggle:Bool = false;
 	public var noteShaders:Bool = true;
 	public var cacheOnGPU:Bool = #if !switch false #else true #end; //From Stilic (I think he hates us actually)
 	public var vsync:Bool = false;
-	public var framerate:Int = 60;
+	public var framerate:Int = 120;
 
 	public var favSongIds:Array<String> = [];
 	public var lastFreeplayMod:String = '||bf';
@@ -344,8 +344,7 @@ class ClientPrefs {
 		FlxG.autoPause = ClientPrefs.data.autoPause;
 
 		if(FlxG.save.data.framerate == null) {
-			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
-			data.framerate = Std.int(FlxMath.bound(refreshRate, 60, 240));
+			data.framerate = 120;
 		}
 		#end
 
