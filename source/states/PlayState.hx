@@ -1920,6 +1920,7 @@ class PlayState extends MusicBeatState
 
 			Eseq.pln("Allocating castNote array");
 			var totalNoteCnt:Int = 0;
+			var loadedNoteCount:Int = 0;
 			
 			for (section in sectionsData)
 			{
@@ -1992,7 +1993,7 @@ class PlayState extends MusicBeatState
 					swagNote.noteData |= (section.altAnim || (songNotes[3] == 'Alt Animation' || songNotes[3] == 1)) ? 1<<12 : 0; // altAnim
 					swagNote.noteData |= (songNotes[3] == 'No Animation' || songNotes[3] == 5) ? 1<<13 : 0; // noAnimation & noMissAnimaiton
 					
-					unspawnNotes[cnt] = swagNote;
+					unspawnNotes[loadedNoteCount++] = swagNote;
 
 					if (songNotes[2] > 0.0)
 					{
@@ -2033,6 +2034,7 @@ class PlayState extends MusicBeatState
 				notes += sectionNoteCnt;
 			}
 
+			unspawnNotes.resize(loadedNoteCount);
 			showProgress(true);
 
 			Eseq.pln('\n[ --- "${SONG.song.toUpperCase()}" CHART INFO --- ]');
