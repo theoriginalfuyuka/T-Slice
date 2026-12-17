@@ -3004,12 +3004,19 @@ class PlayState extends MusicBeatState
 	var castHold = false;
 	var castMust = false;
 	var fixedPosition:Float = 0;
-	var iDist:Array<Float> = [];
-	var lDist:Array<Float> = [];
-	var dist:Array<Float> = [];
+	var iDist:Array<Float> = [0, 0, 0, 0, 0, 0, 0, 0];
+	var lDist:Array<Float> = [0, 0, 0, 0, 0, 0, 0, 0];
+	var dist:Array<Float> = [0, 0, 0, 0, 0, 0, 0, 0];
 	var availNoteData:Int = 0;
 
 	var susEnds:Int = 0;
+
+	inline function resetNoteDistances():Void {
+		for (i in 0...8) {
+			lDist[i] = 0;
+			dist[i] = 0;
+		}
+	}
 
 	inline function initSpawnInfo(casted:CastNote) {
 		noteDataInfo = casted.noteData;
@@ -3115,8 +3122,7 @@ class PlayState extends MusicBeatState
 	{
 		timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 
-		lDist = []; dist = [];
-		lDist.resize(8); dist.resize(8);
+		resetNoteDistances();
 
 		function spamSpawn() {
 			for (spam in spamNotes) {
@@ -3136,8 +3142,7 @@ class PlayState extends MusicBeatState
 					if (showAfter) {
 						if (!showAgain && !canBeHit) {
 							showAgain = true;
-							lDist = []; dist = [];
-							lDist.resize(8); dist.resize(8);
+							resetNoteDistances();
 							timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 						}
 					}
@@ -3214,8 +3219,7 @@ class PlayState extends MusicBeatState
 					if (showAfter) {
 						if (!showAgain && !canBeHit) {
 							showAgain = true;
-							lDist = []; dist = [];
-							lDist.resize(8); dist.resize(8);
+							resetNoteDistances();
 							timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 						}
 					}
@@ -3341,8 +3345,7 @@ class PlayState extends MusicBeatState
 				if (notes.length > 0)
 				{
 					if (lastSongSpeed != songSpeed) {
-						lDist = []; dist = [];
-						lDist.resize(8); dist.resize(8);
+						resetNoteDistances();
 					}
 					if (startedCountdown)
 					{
