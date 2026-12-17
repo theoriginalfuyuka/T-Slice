@@ -1,0 +1,65 @@
+name: Mobile builds
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [developmentalist]
+  workflow_dispatch:
+
+jobs:
+  BuildMobileCache:
+    name: Mobile
+    permissions: write-all
+    uses: ./.github/workflows/dependencies.yml
+    with:
+      os: macos-latest
+      CACHE_NAME: H-Slice.mobile-cache
+      setupScript: sh ./setup/mobile.sh
+
+  BuildMacos:
+    name: macos
+    needs: BuildMobileCache
+    permissions: write-all
+    uses: ./.github/workflows/mac-universal.yml
+    with:
+      exportPath: macos
+      artifactName: H-Slice_0.2.3_macos
+      artifactPath: export/release/macos/bin/*
+      cachePath: H-Slice.build-macos
+      cacheLibrariesPath: H-Slice.mobile-cache
+
+  BuildMobile:
+    name: ${{ matrix.name }}
+    needs: BuildMobileCache
+    permissions: write-all
+    strategy:
+      matrix:
+        include:
+          - name: Android
+            os: macos-15
+            buildArgs: android
+            exportPath: android
+            artifactName: H-Slice_0.2.3_android
+            artifactPath: export/release/android/bin/app/build/outputs/apk/release/*.apk
+            cachePath: H-Slice.build-android
+            cacheLibrariesPath: H-Slice.mobile-cache
+          - name: iOS
+            os: macos-15
+            buildArgs: ios -nosign
+            exportPath: ios
+            artifactName: H-Slice_0.2.3_ios
+            artifactPath: export/release/ios/build/Release-iphoneos/*.ipa
+            cachePath: H-Slice.build-ios
+            cacheLibrariesPath: H-Slice.mobile-cache
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      name: ${{ matrix.name }}
+      os: ${{ matrix.os }}
+      buildArgs: ${{ matrix.buildArgs }}
+      exportPath: ${{ matrix.exportPath }}
+      artifactName: ${{ matrix.artifactName }}
+      artifactPath: ${{ matrix.artifactPath }}
+      cachePath: ${{ matrix.cachePath }}
+      cacheLibrariesPath: ${{ matrix.cacheLibrariesPath }}

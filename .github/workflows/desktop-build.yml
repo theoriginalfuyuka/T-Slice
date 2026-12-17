@@ -1,0 +1,52 @@
+name: Desktop builds
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [developmentalist]
+  workflow_dispatch:
+
+jobs:
+  BuildDesktopCache:
+    name: Desktop
+    permissions: write-all
+    uses: ./.github/workflows/dependencies.yml
+    with:
+      os: ubuntu-latest
+      CACHE_NAME: H-Slice.desktop-cache
+      setupScript: sh ./setup/unix.sh
+
+  BuildDesktop:
+    name: ${{ matrix.name }}
+    needs: BuildDesktopCache
+    permissions: write-all
+    strategy:
+      matrix:
+        include:
+          - name: Windows
+            os: windows-2022
+            buildArgs: windows
+            exportPath: windows
+            artifactName: H-Slice_0.2.3_windows
+            artifactPath: export\release\windows\bin\*
+            cachePath: H-Slice.build-windows
+            cacheLibrariesPath: H-Slice.desktop-cache
+          - name: Linux
+            os: ubuntu-22.04
+            buildArgs: linux
+            exportPath: linux
+            artifactName: H-Slice_0.2.3_linux
+            artifactPath: export/release/linux/bin/*
+            cachePath: H-Slice.build-linux
+            cacheLibrariesPath: H-Slice.desktop-cache
+    uses: ./.github/workflows/build.yml
+    with:
+      name: ${{ matrix.name }}
+      os: ${{ matrix.os }}
+      buildArgs: ${{ matrix.buildArgs }}
+      exportPath: ${{ matrix.exportPath }}
+      artifactName: ${{ matrix.artifactName }}
+      artifactPath: ${{ matrix.artifactPath }}
+      cachePath: ${{ matrix.cachePath }}
+      cacheLibrariesPath: ${{ matrix.cacheLibrariesPath }}
